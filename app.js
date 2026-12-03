@@ -136,8 +136,8 @@ function applyProductRows(rows){
       const item={
         id:Number(r.id),
         name:r.name,price:Number(r.price)||0,
-        unit:cat==="wholesale"?(String(r.unit||"dozen").toLowerCase()):(r.unit||"piece"),
-        packSize:cat==="wholesale"?packSizeOf(String(r.unit||"dozen").toLowerCase(),packMeta):1,
+        unit:cat==="wholesale"?"piece":(r.unit||"piece"),
+        packSize:1,
         image:wmu(r.image_url),
         description:r.description||"",
         moq:cat==="wholesale"?(Math.max(1,Math.floor(Number(r.moq))||6)):undefined,
@@ -342,10 +342,10 @@ function mixDetect(name){
 }
 function mixKind(p){return cat(p)}
 function wholesaleGroupKey(p){return `${mixKind(p)}|${Number(p.price).toFixed(2)}|${moqOf(p)}|${unitOf(p)}|${packOf(p)}`}
-function packSizeOf(unit,meta){const m=Math.floor(Number(meta));if(m>=1)return m;if(unit==="piece")return 1;return 12}
-const unitOf=p=>String((p&&p.unit)||"dozen");
-const packOf=p=>Math.max(1,Math.floor(Number(p&&p.packSize))||12);
-const groupUnit=g=>String(g||"").split("|")[3]||"dozen";
+function packSizeOf(unit,meta){return 1}
+const unitOf=p=>"piece";
+const packOf=p=>1;
+const groupUnit=g=>"piece";
 const groupPack=g=>Math.max(1,Math.floor(Number(String(g||"").split("|")[4]))||12);
 const packNote=p=>packOf(p)===1?"sold per piece":`sold per ${unitOf(p)} (${packOf(p)} pieces)`;
 function wholesalePackPieces(p){return packOf(p)}
