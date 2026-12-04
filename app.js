@@ -906,9 +906,37 @@ async function lookupByPhone(){
 // INIT
 const helpMsg=wa("Hello Romiluxe Ng, I need help finding a jewellery product. Please let me know what is currently available.");
 ["topwa","seller","servicewa"].forEach(id=>{const el=document.getElementById(id);if(el)el.href=helpMsg});
+
+// HOME PAGE: hero photos, new arrivals, collection tiles (only runs where those elements exist)
+function renderHome(){
+  if(!document.getElementById("hxA1")&&!document.getElementById("freshRow")&&!document.getElementById("tileRetail"))return;
+  const all=[];["retail","wholesale"].forEach(t=>D[t].forEach(p=>all.push({t,p})));
+  const withImg=all.filter(x=>x.p.image);
+  // hero arches: three different products, retail first
+  const pick=withImg.filter(x=>x.t==="retail").concat(withImg.filter(x=>x.t==="wholesale")).slice(0,3);
+  ["hxA1","hxA2","hxA3"].forEach((id,i)=>{
+    const el=document.getElementById(id),x=pick[i];if(!el||!x)return;
+    if(el.dataset.pid===x.t+x.p.id)return;el.dataset.pid=x.t+x.p.id;
+    el.querySelector("img")?.remove();el.insertAdjacentHTML("afterbegin",imgTag(x.p.image,x.p.name,i===0?'fetchpriority="high"':""));el.classList.add("has-img");
+  });
+  const chip=document.getElementById("hxChip");
+  if(chip&&pick[0]){const x=pick[0];chip.hidden=false;chip.innerHTML=`<small>Just in</small><b>${esc(x.p.name)}</b><span>${money(x.p.price)}</span>`;chip.onclick=()=>openP(x.t,x.p.id)}
+  const row=document.getElementById("freshRow");
+  if(row){
+    const items=withImg.slice(0,10);
+    row.innerHTML=items.map(x=>`<button type="button" class="fresh-card" onclick="openP('${x.t}',${x.p.id})"><div class="fresh-img">${imgTag(x.p.image,x.p.name)}<span class="fresh-tag">${TYPE_LABELS[x.t]}</span></div><div class="fresh-body"><b>${esc(x.p.name)}</b><span>${money(x.p.price)}</span><small>${x.t==="wholesale"?"per piece · min "+x.p.moq+" pieces":"per piece"}</small></div></button>`).join("")||'<p class="fresh-empty">New pieces are on the way.</p>';
+  }
+  [["tileRetail","retail"],["tileWholesale","wholesale"],["tilePerfume","perfume"],["tileCosmetics","cosmetics"]].forEach(([id,t])=>{
+    const el=document.getElementById(id);if(!el)return;
+    const first=D[t].find(p=>p.image);
+    if(first)el.style.backgroundImage=`url("${thumbUrl(first.image).replace(/"/g,"%22")}")`;
+    el.classList.toggle("soon",!D[t].length);
+  });
+}
 function renderAllGrids(){
   ["retail","wholesale","perfume","cosmetics"].forEach(t=>renderGrid(t,"all"));
   updateProductCounts();
+  renderHome();
 }
 function refreshProducts(){
   return loadDbProducts().then(()=>{productsLoadedOnce=true;renderAllGrids()});
